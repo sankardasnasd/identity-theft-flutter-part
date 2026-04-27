@@ -1,41 +1,14 @@
 import 'package:cybercrime/Edit_profile_new.dart';
 import 'package:flutter/material.dart';
 import 'dart:convert';
-
-import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
-
-import 'dart:convert';
-
+import 'package:cached_network_image/cached_network_image.dart'; // Added this
 import 'home.dart';
-
-void main() {
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  // This widget is the root of your application.
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
-      // home:  (title: 'Sent Complaint'),
-    );
-  }
-}
 
 class userProfile_new1 extends StatefulWidget {
   const userProfile_new1({super.key, required this.title});
-
   final String title;
 
   @override
@@ -45,14 +18,11 @@ class userProfile_new1 extends StatefulWidget {
 class _userProfile_new1State extends State<userProfile_new1> {
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     senddata();
   }
 
   String name_ = "";
-  String dob_ = "";
-  String gender_ = "";
   String email_ = "";
   String phone_ = "";
   String place_ = "";
@@ -60,26 +30,38 @@ class _userProfile_new1State extends State<userProfile_new1> {
   String pin_ = "";
   String photo_ = "";
 
-  // String name='name';
-  // String email='email';
-  // String phone='phone';
-  //
-  // String image='image';
-  // String place='place';
-  // String post='post';
+  void senddata() async {
+    SharedPreferences sh = await SharedPreferences.getInstance();
+    String url = sh.getString('url').toString();
+    String lid = sh.getString('lid').toString();
+
+    final urls = Uri.parse('$url/user_viewprofile/');
+    try {
+      final response = await http.post(urls, body: {'lid': lid});
+      if (response.statusCode == 200) {
+        var data = jsonDecode(response.body);
+        if (data['status'] == 'ok') {
+          setState(() {
+            name_ = data['name'];
+            email_ = data['email'];
+            phone_ = data['phone'].toString();
+            place_ = data['place'];
+            post_ = data['post'];
+            pin_ = data['pin'].toString();
+            photo_ = sh.getString("img_url").toString() + data['image'];
+          });
+        }
+      }
+    } catch (e) {
+      Fluttertoast.showToast(msg: e.toString());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return WillPopScope(
       onWillPop: () async {
-        Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => HomeNewPage(
-                title: '',
-              ),
-            ));
-
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => HomeNewPage(title: '')));
         return false;
       },
       child: Scaffold(
@@ -87,12 +69,17 @@ class _userProfile_new1State extends State<userProfile_new1> {
         body: SingleChildScrollView(
           child: Stack(
             children: [
+              // Header Background Image with Caching
               SizedBox(
                 height: 280,
                 width: double.infinity,
-                child: Image.network(
-                  photo_,
+                child: photo_.isEmpty
+                    ? Container(color: Colors.grey)
+                    : CachedNetworkImage(
+                  imageUrl: photo_,
                   fit: BoxFit.cover,
+                  placeholder: (context, url) => Center(child: CircularProgressIndicator()),
+                  errorWidget: (context, url, error) => Icon(Icons.error),
                 ),
               ),
               Container(
@@ -107,89 +94,61 @@ class _userProfile_new1State extends State<userProfile_new1> {
                           decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(20.0)),
-                          child: InkWell(
-                            onTap: () {
-                              showDialog(
-                                context: context,
-                                builder: (context) => Image.network(photo_),
-                              );
-                            },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                    margin: const EdgeInsets.only(left: 110.0),
-                                    child: Row(
-                                      // mainAxisAlignment: MainAxisAlignment.start,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              ' $name_',
-                                              style: Theme.of(context)
-                                                  .textTheme
-                                                  .headline6,
-                                            ),
-                                            // Text(
-                                            //   '$email',
-                                            //   style: Theme.of(context)
-                                            //       .textTheme
-                                            //       .bodyText1,
-                                            // ),
-                                            SizedBox(
-                                              height: 40,
-                                            )
-                                          ],
-                                        ),
-                                        Spacer(),
-                                        CircleAvatar(
-                                          backgroundColor: Colors.blueAccent,
-                                          child: IconButton(
-                                              onPressed: () {
-                                                Navigator.push(
-                                                    context,
-                                                    MaterialPageRoute(
-                                                      builder: (context) =>
-                                                          UserEditProfile(
-                                                        title: '',
-                                                      ),
-                                                    ));
-                                              },
-                                              icon: Icon(
-                                                Icons.edit_outlined,
-                                                color: Colors.white,
-                                                size: 18,
-                                              )),
-                                        )
-                                      ],
-                                    )),
-                                SizedBox(height: 10.0),
-                                Row(
-                                  children: [],
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                margin: const EdgeInsets.only(left: 110.0),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        name_,
+                                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    CircleAvatar(
+                                      backgroundColor: Colors.blueAccent,
+                                      child: IconButton(
+                                          onPressed: () {
+                                            Navigator.push(context, MaterialPageRoute(builder: (context) => UserEditProfile(title: '')));
+                                          },
+                                          icon: Icon(Icons.edit_outlined, color: Colors.white, size: 18)),
+                                    )
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                              SizedBox(height: 30.0),
+                            ],
                           ),
                         ),
+                        // Small Profile Square with Caching
                         Container(
                           height: 90,
                           width: 90,
+                          margin: EdgeInsets.only(left: 20.0),
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20.0),
-                              image: DecorationImage(
-                                  image: NetworkImage(photo_),
-                                  fit: BoxFit.cover)),
-                          margin: EdgeInsets.only(left: 20.0),
+                              color: Colors.white,
+                              boxShadow: [BoxShadow(blurRadius: 5, color: Colors.black26)]
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20.0),
+                            child: photo_.isEmpty
+                                ? Icon(Icons.person, size: 50)
+                                : CachedNetworkImage(
+                              imageUrl: photo_,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) => CircularProgressIndicator(),
+                              errorWidget: (context, url, error) => Icon(Icons.error),
+                            ),
+                          ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 20.0),
+                    // Info Section
                     Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -200,18 +159,17 @@ class _userProfile_new1State extends State<userProfile_new1> {
                           ListTile(
                             title: Text('Email'),
                             subtitle: Text(email_),
-                            leading: Icon(Icons.mail_outline),
+                            leading: Icon(Icons.mail_outline, color: Colors.blue),
                           ),
                           ListTile(
                             title: Text("Phone"),
                             subtitle: Text(phone_),
-                            leading: Icon(Icons.phone),
+                            leading: Icon(Icons.phone, color: Colors.green),
                           ),
                           ListTile(
-                            title: Text('Adress'),
-                            subtitle:
-                                Text('${place_}  \n ${post_} \n ${pin_} '),
-                            leading: Icon(Icons.location_city),
+                            title: Text('Address'),
+                            subtitle: Text('$place_, $post_\nPIN: $pin_'),
+                            leading: Icon(Icons.location_city, color: Colors.orange),
                           ),
                         ],
                       ),
@@ -219,27 +177,16 @@ class _userProfile_new1State extends State<userProfile_new1> {
                   ],
                 ),
               ),
+              // Back Button
               Positioned(
-                top: 60,
+                top: 50,
                 left: 20,
-                child: MaterialButton(
-                  minWidth: 0.2,
-                  elevation: 0.2,
-                  color: Colors.white,
-                  child: const Icon(Icons.arrow_back_ios_outlined,
-                      color: Colors.indigo),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30.0),
+                child: IconButton(
+                  icon: CircleAvatar(
+                    backgroundColor: Colors.white,
+                    child: Icon(Icons.arrow_back, color: Colors.black),
                   ),
-                  onPressed: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => HomeNewPage(
-                            title: '',
-                          ),
-                        ));
-                  },
+                  onPressed: () => Navigator.pop(context),
                 ),
               ),
             ],
@@ -247,97 +194,5 @@ class _userProfile_new1State extends State<userProfile_new1> {
         ),
       ),
     );
-  }
-
-  // void senddata()async{
-  //
-  //
-  //
-  //   SharedPreferences sh=await SharedPreferences.getInstance();
-  //   String url=sh.getString('url').toString();
-  //   String lid=sh.getString('lid').toString();
-  //   final urls=Uri.parse(url+"/user_profile_new/");
-  //   try{
-  //     final response=await http.post(urls,body:{
-  //       'lid':lid,
-  //     });
-  //     if (response.statusCode == 200) {
-  //       String status = jsonDecode(response.body)['status'];
-  //       if (status=='ok') {
-  //
-  //
-  //         setState(() {
-  //           email=jsonDecode(response.body)['email'].toString();
-  //           name=jsonDecode(response.body)['name'].toString();
-  //           phone=jsonDecode(response.body)['phone'].toString();
-  //
-  //           post=jsonDecode(response.body)['post'].toString();
-  //           place=jsonDecode(response.body)['place'].toString();
-  //           image=sh.getString('imgurl2').toString()+jsonDecode(response.body)['image'];
-  //
-  //
-  //
-  //
-  //
-  //
-  //
-  //         });
-  //
-  //       }else {
-  //         Fluttertoast.showToast(msg: 'Not Found');
-  //       }
-  //     }
-  //     else {
-  //       Fluttertoast.showToast(msg: 'Network Error');
-  //     }
-  //   }
-  //   catch (e){
-  //     Fluttertoast.showToast(msg: e.toString());
-  //   }
-  //
-  // }
-
-  void senddata() async {
-    SharedPreferences sh = await SharedPreferences.getInstance();
-    String url = sh.getString('url').toString();
-    String lid = sh.getString('lid').toString();
-
-    final urls = Uri.parse('$url/user_viewprofile/');
-    try {
-      final response = await http.post(urls, body: {'lid': lid});
-      if (response.statusCode == 200) {
-        String status = jsonDecode(response.body)['status'];
-        if (status == 'ok') {
-          String name = jsonDecode(response.body)['name'];
-          String dob = jsonDecode(response.body)['dob'].toString();
-          String gender = jsonDecode(response.body)['gender'];
-          String email = jsonDecode(response.body)['email'];
-          String phone = jsonDecode(response.body)['phone'].toString();
-          String place = jsonDecode(response.body)['place'];
-          String post = jsonDecode(response.body)['post'];
-          String pin = jsonDecode(response.body)['pin'].toString();
-          String image = sh.getString("img_url").toString() +
-              jsonDecode(response.body)['image'];
-
-          setState(() {
-            name_ = name;
-            dob_ = dob;
-            gender_ = gender;
-            email_ = email;
-            phone_ = phone;
-            place_ = place;
-            post_ = post;
-            pin_ = pin;
-            photo_ = image;
-          });
-        } else {
-          Fluttertoast.showToast(msg: 'Not Found');
-        }
-      } else {
-        Fluttertoast.showToast(msg: 'Network Error');
-      }
-    } catch (e) {
-      Fluttertoast.showToast(msg: e.toString());
-    }
   }
 }

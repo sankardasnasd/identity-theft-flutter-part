@@ -109,6 +109,7 @@ class _MyotheruserandsendrequestpageState
       },
       child: Scaffold(
         appBar: EasySearchBar(
+            titleTextStyle:  TextStyle(color:Colors.white),
             title: Text('Search'),
             onSearch: (p0) async {
               print("hello" + p0);

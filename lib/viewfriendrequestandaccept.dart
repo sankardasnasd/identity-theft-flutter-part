@@ -116,6 +116,7 @@ class _MyViewfriendrequestandAcceptPageState
             },
           ),
           backgroundColor: Theme.of(context).colorScheme.primary,
+          titleTextStyle:  TextStyle(color:Colors.white),
           title: Text('FriendRequest'),
         ),
         body: ListView.builder(

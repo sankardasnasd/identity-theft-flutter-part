@@ -60,6 +60,9 @@ dependencies:
   path_provider:
   speech_to_text:
   flutter_tts: ^3.6.0
+  translator: ^0.1.7
+  cached_network_image: ^3.3.1
+
 
 dev_dependencies:
   flutter_test:

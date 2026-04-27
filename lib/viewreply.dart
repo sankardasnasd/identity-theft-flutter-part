@@ -114,7 +114,7 @@ class MyViewreplypage extends State<Viewreplypage> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => HomeNew()),
+                MaterialPageRoute(builder: (context) => HomeNewPage(title: '',)),
               );
             },
           ),

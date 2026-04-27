@@ -120,7 +120,7 @@ class _MyViewCommetPageState extends State<MyViewCommetPage> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => HomeNew()),
+                MaterialPageRoute(builder: (context) => HomeNewPage(title: '',)),
               );
             },
           ),

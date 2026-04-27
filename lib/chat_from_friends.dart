@@ -181,7 +181,7 @@ class _MyChatPageState extends State<MyChatPage> {
     // than having to individually change instances of widgets.
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.blue,
+          backgroundColor: Colors.blue,
           title: new Text(
             name,
             style: new TextStyle(color: Colors.white),

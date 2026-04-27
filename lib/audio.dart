@@ -17,6 +17,7 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:translator/translator.dart';
 
 void main() {
   runApp(const MyChatApp());
@@ -57,6 +58,7 @@ class _AudioChatState extends State<AudioChat> {
   FlutterSoundRecorder _recorder = FlutterSoundRecorder();
   bool _isRecording = false;
   String _audioPath = '';
+  final translator = GoogleTranslator();
   String imgurl = '';
   TextEditingController te_message = TextEditingController();
   File? _selectedFile;
@@ -415,71 +417,7 @@ class _AudioChatState extends State<AudioChat> {
 
             ),
           ),
-          // Row(
-          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          //   children: [
-          //     ElevatedButton(
-          //       onPressed: _startListening,
-          //       style: ElevatedButton.styleFrom(
-          //         padding: const EdgeInsets.symmetric(
-          //             vertical: 14, horizontal: 40), backgroundColor: Colors.green,
-          //         shape: RoundedRectangleBorder(
-          //           borderRadius: BorderRadius.circular(10),
-          //         ),
-          //       ),
-          //       child: Text(
-          //         "Start ",
-          //         style: const TextStyle(fontSize: 16),
-          //       ),
-          //     ),
-          //     ElevatedButton(
-          //       onPressed:  _stopListening ,
-          //       style: ElevatedButton.styleFrom(
-          //         padding: const EdgeInsets.symmetric(
-          //             vertical: 14, horizontal: 40), backgroundColor: Colors.red ,
-          //         shape: RoundedRectangleBorder(
-          //           borderRadius: BorderRadius.circular(10),
-          //         ),
-          //       ),
-          //       child: Text(
-          //         "Stop " ,
-          //         style: const TextStyle(fontSize: 16),
-          //       ),
-          //     ),
-          //
-          //   ],
-          // ),
-
-
-
-
-
-
-
-          // ElevatedButton(
-          //   onPressed: () {
-          //     if (isListening) {
-          //       _stopListening(); // Stop listening
-          //     } else {
-          //       _startListening(); // Start listening
-          //     }
-          //     setState(() {
-          //       isListening = !isListening; // Toggle the listening state
-          //     });
-          //   },
-          //   style: ElevatedButton.styleFrom(
-          //     padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 40),
-          //     backgroundColor: isListening ? Colors.red : Colors.green, // Toggle color
-          //     shape: RoundedRectangleBorder(
-          //       borderRadius: BorderRadius.circular(10),
-          //     ),
-          //   ),
-          //
-          //   child: Text(
-          //     isListening ? "Stop" : "Start", // Toggle text
-          //     style: const TextStyle(fontSize: 16),
-          //   ),
-          // ),
+      
 
 
 

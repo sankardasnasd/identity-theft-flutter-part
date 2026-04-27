@@ -9,6 +9,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 // import 'package:shared_preferences/shared_preferences.dart';
 
+// import 'audio.dart';
+// import 'audio2222222.dart';
+import 'audio with trans.dart';
 import 'audio.dart';
 import 'chat_from_friends.dart';
 import 'home.dart';
@@ -112,7 +115,7 @@ class MyViewfriendlistPage extends State<MyFriendlistpage> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => HomeNew()),
+                MaterialPageRoute(builder: (context) => HomeNewPage(title: '',)),
               );
             },
           ),
@@ -195,12 +198,14 @@ class MyViewfriendlistPage extends State<MyFriendlistpage> {
                                 SharedPreferences sh =
                                     await SharedPreferences.getInstance();
                                 sh.setString("did", ulid_[index]);
+                                sh.setString("name", name_[index]);
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        // MyChatPage(title: "chat"),
-                                    AudioChat(title: "chat"),
+                                        AudioTransalateChatsss(title: "chat"),
+                                        // AudioChat(title: "chat"),
+                                    // AudioTranslateChat(title: "chat"),
                                   ),
                                 );
                               },

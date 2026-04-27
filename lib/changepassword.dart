@@ -1,12 +1,10 @@
 import 'dart:convert';
-
 import 'package:cybercrime/home.dart';
 import 'package:cybercrime/login.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
-
 import 'Loginmain.dart';
 
 void main() {
@@ -19,19 +17,19 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
+      title: 'Cyber Security',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: const Mychangepasswordpage(title: 'Flutter Demo Home Page'),
+      home: const Mychangepasswordpage(title: 'Change Password'),
     );
   }
 }
 
 class Mychangepasswordpage extends StatefulWidget {
   const Mychangepasswordpage({super.key, required this.title});
-
   final String title;
 
   @override
@@ -48,50 +46,53 @@ class _MychangepasswordpageState extends State<Mychangepasswordpage> {
     return WillPopScope(
       onWillPop: () async {
         Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => HomeNewPage(title: ''),
-            ));
+            context, MaterialPageRoute(builder: (context) => HomeNewPage(title: '')));
         return false;
       },
       child: Scaffold(
+        backgroundColor: Colors.grey[100],
         appBar: AppBar(
-          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-          title: Text('Change password'),
+          centerTitle: true,
+          elevation: 0,
+          backgroundColor: const Color(0xFF125262),
+          foregroundColor: Colors.white,
+          title: const Text('Security Settings', style: TextStyle(fontWeight: FontWeight.bold)),
         ),
-        body: Center(
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(25.0),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              TextField(
-                controller: oldpasswordcontroller,
-                decoration: InputDecoration(
-                    border: OutlineInputBorder(), hintText: 'oldpassword'),
+              const SizedBox(height: 20),
+              const Text(
+                "Update Password",
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.indigo),
               ),
+              const Text("Ensure your account stays secure by using a strong password."),
+              const SizedBox(height: 40),
+
+              _buildPasswordField(oldpasswordcontroller, 'Old Password', Icons.lock_outline),
+              const SizedBox(height: 20),
+              _buildPasswordField(newpasswordcontroller, 'New Password', Icons.vpn_key_outlined),
+              const SizedBox(height: 20),
+              _buildPasswordField(confirmpasswordcontroller, 'Confirm Password', Icons.check_circle_outline),
+
+              const SizedBox(height: 40),
+
               SizedBox(
-                height: 20,
-              ),
-              TextField(
-                controller: newpasswordcontroller,
-                decoration: InputDecoration(
-                    border: OutlineInputBorder(), hintText: 'newpassword'),
-              ),
-              SizedBox(
-                height: 20,
-              ),
-              TextField(
-                controller: confirmpasswordcontroller,
-                decoration: InputDecoration(
-                    border: OutlineInputBorder(), hintText: 'confirmpassword'),
-              ),
-              SizedBox(
-                height: 20,
-              ),
-              ElevatedButton(
-                  onPressed: () {
-                    _send_data();
-                  },
-                  child: Text('submit'))
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: () => _send_data(),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF125262),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    elevation: 5,
+                  ),
+                  child: const Text('SUBMIT CHANGES', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                ),
+              )
             ],
           ),
         ),
@@ -99,74 +100,49 @@ class _MychangepasswordpageState extends State<Mychangepasswordpage> {
     );
   }
 
+  Widget _buildPasswordField(TextEditingController controller, String hint, IconData icon) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 2))],
+      ),
+      child: TextField(
+        controller: controller,
+        obscureText: true,
+        decoration: InputDecoration(
+          prefixIcon: Icon(icon, color: Colors.indigo),
+          hintText: hint,
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+        ),
+      ),
+    );
+  }
+
+  // LOGIC SECTION (Keep exactly as provided)
   void _send_data() async {
     String current = oldpasswordcontroller.text;
     String newp = newpasswordcontroller.text;
     String confirm = confirmpasswordcontroller.text;
 
     if (current.length == 0) {
-      SnackBar snackdemo = SnackBar(
-        content: Text('Missing current password'),
-        backgroundColor: Colors.green,
-        elevation: 10,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(5),
-      );
-      ScaffoldMessenger.of(context).showSnackBar(snackdemo);
-    } else if (current.length < 8) {
-      SnackBar snackdemo = SnackBar(
-        content: Text('Current password must be 8 characters'),
-        backgroundColor: Colors.green,
-        elevation: 10,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(5),
-      );
-      ScaffoldMessenger.of(context).showSnackBar(snackdemo);
-    } else if (newp.length == 0) {
-      SnackBar snackdemo = SnackBar(
-        content: Text('Missing new password'),
-        backgroundColor: Colors.green,
-        elevation: 10,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(5),
-      );
-      ScaffoldMessenger.of(context).showSnackBar(snackdemo);
+      _showSnack('Missing current password');
+    }
+    // }
+    // else if (current.length < 8) {
+    //   _showSnack('Current password must be 8 characters');
+    // }
+    else if (newp.length == 0) {
+      _showSnack('Missing new password');
     } else if (newp.length < 8) {
-      SnackBar snackdemo = SnackBar(
-        content: Text('Current password must be 8 characters'),
-        backgroundColor: Colors.green,
-        elevation: 10,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(5),
-      );
-      ScaffoldMessenger.of(context).showSnackBar(snackdemo);
+      _showSnack('New password must be 8 characters');
     } else if (confirm.length == 0) {
-      SnackBar snackdemo = SnackBar(
-        content: Text('Missing confirm password'),
-        backgroundColor: Colors.green,
-        elevation: 10,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(5),
-      );
-      ScaffoldMessenger.of(context).showSnackBar(snackdemo);
+      _showSnack('Missing confirm password');
     } else if (confirm.length < 8) {
-      SnackBar snackdemo = SnackBar(
-        content: Text('Current password must be 8 characters'),
-        backgroundColor: Colors.green,
-        elevation: 10,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(5),
-      );
-      ScaffoldMessenger.of(context).showSnackBar(snackdemo);
+      _showSnack('Confirm password must be 8 characters');
     } else if (newp != confirm) {
-      SnackBar snackdemo = SnackBar(
-        content: Text('Mismatch between  new and confirm password'),
-        backgroundColor: Colors.green,
-        elevation: 10,
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.all(5),
-      );
-      ScaffoldMessenger.of(context).showSnackBar(snackdemo);
+      _showSnack('Mismatch between new and confirm password');
     } else {
       SharedPreferences sh = await SharedPreferences.getInstance();
       String url = sh.getString('url').toString();
@@ -183,15 +159,8 @@ class _MychangepasswordpageState extends State<Mychangepasswordpage> {
         if (response.statusCode == 200) {
           String status = jsonDecode(response.body)['status'];
           if (status == 'ok') {
-            // String lid = jsonDecode(response.body)['lid'];
-            // sh.setString("lid", lid);
             Fluttertoast.showToast(msg: 'successfully changed');
-
-            Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => login_new_full(),
-                ));
+            Navigator.push(context, MaterialPageRoute(builder: (context) => login_new_full()));
           } else {
             Fluttertoast.showToast(msg: 'Not Found');
           }
@@ -202,5 +171,14 @@ class _MychangepasswordpageState extends State<Mychangepasswordpage> {
         Fluttertoast.showToast(msg: e.toString());
       }
     }
+  }
+
+  void _showSnack(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(msg),
+      backgroundColor: Colors.redAccent,
+      behavior: SnackBarBehavior.floating,
+      margin: EdgeInsets.all(10),
+    ));
   }
 }

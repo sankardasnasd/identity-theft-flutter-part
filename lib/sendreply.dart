@@ -116,7 +116,7 @@ class _UserSendReplyPageState extends State<UserSendReplyPage> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => HomeNew()),
+                MaterialPageRoute(builder: (context) => HomeNewPage(title: '',)),
               );
             },
           ),

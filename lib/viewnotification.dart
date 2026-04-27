@@ -115,7 +115,7 @@ class MyViewfriendlistPage extends State<Viewnotification> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => HomeNew()),
+                MaterialPageRoute(builder: (context) => HomeNewPage(title: '',)),
               );
             },
           ),
